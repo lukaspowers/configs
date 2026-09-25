@@ -98,6 +98,13 @@ return {
             on_attach = on_attach,
         })
 
+        vim.lsp.config('sourcekit', {
+            cmd = { vim.fn.exepath('sourcekit-lsp') },
+            filetypes = { 'swift' },
+            root_markers = { 'buildServer.json', 'Package.swift', '.git' },
+            on_attach = on_attach,
+        })
+
         vim.lsp.enable('lua_ls')
         vim.lsp.enable('clangd')
         vim.lsp.enable('pyright')
@@ -105,7 +112,6 @@ return {
         vim.lsp.enable('gopls')
         vim.lsp.enable('rust_analyzer')
         vim.lsp.enable('jdtls')
-
-        vim.keymap.set('n', '<leader>rr', vim.lsp.buf.rename, { desc = "Rename variable" })
+        vim.lsp.enable('sourcekit')
     end
 }

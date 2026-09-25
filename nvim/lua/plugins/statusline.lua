@@ -8,7 +8,6 @@ return {
                     theme = "onedark",
                     component_separators = { left = "", right = "" },
                     section_separators = { left = "", right = "" },
-                    globalstatus = true,
                 },
                 sections = {
                     lualine_a = { "mode" },
@@ -19,6 +18,8 @@ return {
                     lualine_z = { "location" },
                 },
             })
+
+            vim.o.laststatus = 3 -- one global statusline, pinned to the bottom
         end,
     },
 }

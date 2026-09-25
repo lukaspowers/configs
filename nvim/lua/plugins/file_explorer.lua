@@ -11,39 +11,21 @@ return {
         require("neo-tree").setup({
             close_if_last_window = true,
             filesystem = {
+                hijack_netrw_behavior = "disabled",
                 follow_current_file = {
                     enabled = true,
                     leave_dirs_open = true,
                 },
                 filtered_items = {
                     visible = true,
-                    show_hidden_count = true,
                     hide_dotfiles = false,
                     hide_gitignored = false,
                     hide_by_name = {
                         '.DS_Store',
+                        'thumbs.db',
                     },
-                    never_show = {},
                 },
             },
-        })
-
-        vim.api.nvim_create_autocmd("VimEnter", {
-            callback = function()
-                vim.schedule(function()
-                    vim.cmd("Neotree show")
-                end)
-            end,
-        })
-
-        vim.api.nvim_create_autocmd("TabNew", {
-            callback = function()
-                vim.schedule(function()
-                    if vim.bo.buftype == "" then
-                        vim.cmd("Neotree focus")
-                    end
-                end)
-            end,
         })
 
         vim.keymap.set('n', '<leader>e', ":Neotree toggle<CR>", {})

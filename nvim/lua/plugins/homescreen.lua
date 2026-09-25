@@ -30,5 +30,18 @@ return {
             dashboard.section.footer.val = fortune
         end
         alpha.setup(dashboard.opts)
+
+        -- Opening nvim on a directory (e.g. `nvim .`) triggers the
+        -- built-in netrw Explore listing instead of alpha's normal
+        -- "no args" VimEnter check. Override it so directories also
+        -- land on the splash screen.
+        vim.api.nvim_create_autocmd("VimEnter", {
+            once = true,
+            callback = function()
+                if vim.fn.argc() == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+                    vim.cmd("Alpha")
+                end
+            end,
+        })
     end,
 }

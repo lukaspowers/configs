@@ -1,8 +1,10 @@
 -- Leader key remap.
 vim.g.mapleader = " "
 
--- Status Bar on bottom screen.
-vim.o.laststatus = 3
+-- Collapse the reserved command-line row when it's not in use, so the
+-- status bar sits on the actual last row of the screen instead of having
+-- an empty gap below it.
+vim.o.cmdheight = 0
 
 -- General Config.
 vim.o.number = true
