@@ -18,5 +18,5 @@ vim.opt.rtp:prepend(lazypath)
 -- Setup General Vim Settings.
 require("settings")
 
--- Setup Vim Settings.
+-- Load plugins from lua/plugins/.
 require("lazy").setup("plugins")

@@ -5,13 +5,16 @@ return {
     build = ':TSUpdate',
     config = function()
         require('nvim-treesitter').install({
-            'lua', 'c', 'vim', 'vimdoc', 'typescript', 'tsx', 'python', 'go', 'rust', 'java'
+            'lua', 'c', 'vim', 'vimdoc', 'typescript', 'tsx', 'python', 'go'
         })
 
         vim.api.nvim_create_autocmd('FileType', {
             callback = function()
-                pcall(vim.treesitter.start)
-                vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                -- Only switch to treesitter indent when a parser exists for
+                -- this filetype; otherwise keep the filetype's own indentexpr.
+                if pcall(vim.treesitter.start) then
+                    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end
             end,
         })
 

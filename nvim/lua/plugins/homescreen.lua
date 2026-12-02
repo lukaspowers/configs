@@ -1,4 +1,4 @@
--- SETUP HOME SPLASH SCREEN.  
+-- SETUP HOME SPLASH SCREEN.
 return {
     "goolord/alpha-nvim",
     dependencies = { 'nvim-tree/nvim-web-devicons' },
@@ -23,12 +23,6 @@ return {
             dashboard.button( "q", "💀 Quit" , ":qa<CR>"),
         }
 
-        local handle = io.popen('fortune')
-        if handle then
-            local fortune = handle:read("*a")
-            handle:close()
-            dashboard.section.footer.val = fortune
-        end
         alpha.setup(dashboard.opts)
 
         -- Opening nvim on a directory (e.g. `nvim .`) triggers the

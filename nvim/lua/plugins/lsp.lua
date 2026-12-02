@@ -1,44 +1,59 @@
 -- SETUP LANGUAGE SERVERS FOR DIFFERENT LANGUAGES.
+-- Server defaults (cmd, filetypes, root markers) come from nvim-lspconfig's
+-- lsp/*.lua files; only the overrides we care about are set here.
 
--- Highlight reoccuring words in the same file.
-local on_attach = function(client, bufnr)
-    local opts = { buffer = bufnr }
-    vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-    vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+-- Keymaps and highlighting for any buffer an LSP attaches to. Done with an
+-- LspAttach autocmd rather than `on_attach`, so lspconfig's own per-server
+-- on_attach (e.g. :LspClangdSwitchSourceHeader) keeps working.
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
+    callback = function(args)
+        local bufnr = args.buf
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        local opts = { buffer = bufnr }
 
-    if client.server_capabilities.documentHighlightProvider then
-        local group = vim.api.nvim_create_augroup("LspDocumentHighlight", { clear = false })
-        vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
+        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+        vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+        vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
 
-        vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
-            group = group,
-            buffer = bufnr,
-            callback = vim.lsp.buf.document_highlight,
-        })
+        -- Highlight reoccurring words in the same file.
+        if client and client:supports_method("textDocument/documentHighlight") then
+            local group = vim.api.nvim_create_augroup("LspDocumentHighlight", { clear = false })
+            vim.api.nvim_clear_autocmds({ buffer = bufnr, group = group })
 
-        vim.api.nvim_create_autocmd("CursorMoved", {
-            group = group,
-            buffer = bufnr,
-            callback = vim.lsp.buf.clear_references,
-        })
-    end
-end
+            vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+                group = group,
+                buffer = bufnr,
+                callback = vim.lsp.buf.document_highlight,
+            })
+
+            vim.api.nvim_create_autocmd("CursorMoved", {
+                group = group,
+                buffer = bufnr,
+                callback = vim.lsp.buf.clear_references,
+            })
+        end
+    end,
+})
 
 -- Show error message window when hovering over an error.
 vim.api.nvim_create_autocmd("CursorHold", {
-  callback = function()
-    vim.diagnostic.open_float(nil, { focus = false })
-  end,
+    group = vim.api.nvim_create_augroup("UserDiagnosticFloat", { clear = true }),
+    callback = function()
+        vim.diagnostic.open_float(nil, { focus = false })
+    end,
 })
 
 return {
     "neovim/nvim-lspconfig",
+    dependencies = { "hrsh7th/cmp-nvim-lsp" },
     config = function()
+        -- Shared by every server: advertise nvim-cmp's completion capabilities.
+        vim.lsp.config('*', {
+            capabilities = require('cmp_nvim_lsp').default_capabilities(),
+        })
 
         vim.lsp.config('lua_ls', {
-            cmd = { vim.fn.exepath('lua-language-server') },
-
             settings = {
                 Lua = {
                     workspace = {
@@ -49,12 +64,9 @@ return {
                     },
                 },
             },
-            on_attach = on_attach,
         })
 
         vim.lsp.config('pyright', {
-            cmd = { vim.fn.exepath('pyright'), "--stdio" },
-            on_attach = on_attach,
             settings = {
                 python = {
                     analysis = {
@@ -68,50 +80,25 @@ return {
 
         vim.lsp.config('clangd', {
             cmd = {
-                vim.fn.exepath('clangd'),
+                'clangd',
                 '--background-index',
                 '--clang-tidy',
                 '--completion-style=detailed'
             },
-            filetypes = { 'c', 'cpp', 'h', 'hpp', 'objc', 'objcpp' },
-            on_attach = on_attach,
-        })
-
-        vim.lsp.config('ts_ls', {
-            cmd = { vim.fn.exepath('typescript-language-server'), '--stdio' },
-            filetypes = { 'typescript', 'typescriptreact', 'javascript', 'javascriptreact' },
-            on_attach = on_attach,
-        })
-
-        vim.lsp.config('gopls', {
-            cmd = { vim.fn.exepath('gopls') },
-            on_attach = on_attach,
-        })
-
-        vim.lsp.config('rust_analyzer', {
-            cmd = { vim.fn.exepath('rust-analyzer') },
-            on_attach = on_attach,
-        })
-
-        vim.lsp.config('jdtls', {
-            cmd = { vim.fn.exepath('jdtls') },
-            on_attach = on_attach,
         })
 
         vim.lsp.config('sourcekit', {
-            cmd = { vim.fn.exepath('sourcekit-lsp') },
             filetypes = { 'swift' },
             root_markers = { 'buildServer.json', 'Package.swift', '.git' },
-            on_attach = on_attach,
         })
 
-        vim.lsp.enable('lua_ls')
-        vim.lsp.enable('clangd')
-        vim.lsp.enable('pyright')
-        vim.lsp.enable('ts_ls')
-        vim.lsp.enable('gopls')
-        vim.lsp.enable('rust_analyzer')
-        vim.lsp.enable('jdtls')
-        vim.lsp.enable('sourcekit')
+        -- Only enable servers whose binary is installed, so a machine missing
+        -- one doesn't log "is not executable" errors.
+        for _, server in ipairs({ 'lua_ls', 'clangd', 'pyright', 'ts_ls', 'gopls', 'sourcekit' }) do
+            local cmd = vim.lsp.config[server].cmd
+            if type(cmd) == 'function' or vim.fn.executable(cmd[1]) == 1 then
+                vim.lsp.enable(server)
+            end
+        end
     end
 }

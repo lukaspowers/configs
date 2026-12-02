@@ -12,7 +12,7 @@ return {
         },
         opts = function()
             local cmp = require('cmp')
-            cmp.setup({
+            return {
                 mapping = cmp.mapping.preset.insert({
                     ['<C-b>'] = cmp.mapping.scroll_docs(-4),
                     ['<C-f>'] = cmp.mapping.scroll_docs(4),
@@ -31,7 +31,7 @@ return {
                     {
                         { name = 'buffer' },
                     })
-            })
+            }
         end
     }
 }

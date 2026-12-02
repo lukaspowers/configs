@@ -1,6 +1,4 @@
 -- vormir.nvim: floating-window recent-file history overlay.
--- Published version of the plugin formerly loaded from a local dev build
--- (module/commands renamed focus -> vormir upstream; keymaps kept as-is).
 return {
     "lukaspowers/vormir.nvim",
     dependencies = {

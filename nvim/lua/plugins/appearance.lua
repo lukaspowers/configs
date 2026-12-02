@@ -15,7 +15,6 @@ return {
             })
 
             vim.cmd.colorscheme "onedark"
-            vim.opt.termguicolors = true
         end
     },
     -- Vertical Paragraph Lines.

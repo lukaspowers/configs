@@ -13,6 +13,7 @@ vim.o.mouse = "a"
 vim.opt.updatetime = 300
 vim.opt.signcolumn = "yes"
 vim.opt.splitright = true
+vim.o.termguicolors = true
 
 -- Default Tabs, Indents, and Spaces.
 vim.o.tabstop = 4
@@ -43,7 +44,7 @@ vim.api.nvim_set_keymap('i', '{', '{}<Esc>ha', { noremap = true })
 vim.o.autoread = true
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
     callback = function()
-        if vim.fn.mode() ~= 'c' then
+        if vim.fn.mode() ~= 'c' and vim.fn.getcmdwintype() == '' then
             vim.cmd("checktime")
         end
     end,
